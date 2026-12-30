@@ -21,7 +21,7 @@ Wat overblijft bij een perfecte planning is een tekort aan trucks. Daar kan een 
 
 ## Stappenplan
 
-**1. Begin met één dag: 14 december 2022.** Volgens een medecursist is dat de zwaarste dag in de data. Doe alle stappen eerst voor die dag en ga pas daarna verder.
+**1. Begin met één dag: 14 december 2022.** Dat is de dag met de meeste annuleringen: 325 van de 594 vluchten die ontijsd moesten worden. Doe alle stappen eerst voor die dag en ga pas daarna verder.
 
 **2. Controleer de data.** Je gebruikt de ontijsgeschiedenis uit de casemap (bij een andere groep heet ze `final_flights.csv`). Dit zijn de kolommen die je nodig hebt:
 
@@ -38,7 +38,7 @@ Wat overblijft bij een perfecte planning is een tekort aan trucks. Daar kan een 
 Let op drie dingen:
 - `#MV` betekent ontbrekend, en decimalen staan met een komma.
 - `DE_ICING_START` ligt vóór `BLOCK_TIME`. Vraag de instructeur wat `BLOCK_TIME` precies betekent voor je die kolom gebruikt.
-- Een vlucht met een handler maar zonder `DE_ICING_START` lijkt een annulering. Het boek zegt dat annuleringen niet in de lijst staan. Ga dus na wat er klopt.
+- Een vlucht met een handler maar zonder `DE_ICING_START` (1.863 stuks) heeft ook geen vertrektijd. Wij lezen dat als geannuleerd. Het boek zegt nochtans dat annuleringen niet in de lijst staan. Vraag het na.
 
 **3. Bereken per vlucht:**
 - echte wachttijd = `DE_ICING_START` − `SCHEDULED_LOCAL_DTTM`
@@ -58,7 +58,8 @@ Let op drie dingen:
 
 - Is de perfecte wachttijd ooit hoger dan de echte? Dan zit er een fout in de wachtrij of in het aantal trucks.
 - Kom je voor 14 december in de buurt van wat er echt gebeurde als je de volgorde van die dag nabootst?
-- Vertrekken vluchten zónder ontijzen ook te laat? Trek die gewone vertraging niet mee in jouw cijfer.
+- **Grootste valkuil:** vluchten zónder ontijzen gaan ook gemiddeld 24 minuten te laat van de gate. Op rustige ijsdagen is de "wachttijd" op ontijzen precies even groot, ook als er trucks vrij zijn. Dat is dus gewone vertraging en geen slechte planning. Haal ze uit je cijfer.
+- Wij maakten al [een eerste analyse](analyse.md). Bekijk ze pas als je zelf een getal hebt, en vergelijk dan. Een verschil is interessant: zoek uit waar het vandaan komt.
 - De data lijkt gegenereerd: elke dag exact 598 vertrekken. Trek conclusies uit patronen, niet uit cijfers na de komma.
 
 ## Als je vastloopt

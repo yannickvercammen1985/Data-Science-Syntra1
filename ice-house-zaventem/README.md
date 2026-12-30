@@ -27,6 +27,7 @@ Werkt in de browser, ook op een telefoon. Er wordt niets geïnstalleerd of opges
 | `src/slides.mjs` | tekst van de presentatie, voor web én PowerPoint |
 | `tests/` | 15 tests op het rekenmodel (`npm test`) |
 | [`docs/model.md`](docs/model.md) | alle aannames en bronnen |
+| [`docs/analyse.md`](docs/analyse.md), `analyse/` | analyse van 437.138 vluchten uit de casedata |
 | [`docs/opdracht-steve.md`](docs/opdracht-steve.md) | analyse van de vermijdbare vertraging |
 | [`docs/logboek.md`](docs/logboek.md) | beslissingen, en wat AI voorstelde |
 | [`docs/ICE-HOUSE-presentatie.pptx`](docs/ICE-HOUSE-presentatie.pptx) | bewerkbare presentatie met sprekersnotities |

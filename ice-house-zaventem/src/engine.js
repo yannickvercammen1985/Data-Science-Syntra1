@@ -4,9 +4,9 @@ import { STANDS, PLATFORMS, CONFIGS, DEPOT, route } from './geo.js';
 
 export const T0 = 360, T_DEP_END = 720, T_MAX = 1200, DT = 0.5; // minuten na middernacht
 export const TYPES = {
-  R: { name: 'Regionaal', ex: 'bv. Embraer 190', pax: 95, trucks: 1, proc: [0, 6, 9, 14] },
-  N: { name: 'Narrow-body', ex: 'bv. Airbus A320', pax: 150, trucks: 1, proc: [0, 8, 12, 18] },
-  W: { name: 'Wide-body', ex: 'bv. Airbus A330', pax: 270, trucks: 2, proc: [0, 14, 20, 30] },
+  R: { name: 'Regionaal', ex: 'bv. Embraer 190', pax: 95, trucks: 1, proc: [0, 16, 18, 22] },
+  N: { name: 'Narrow-body', ex: 'bv. Airbus A320', pax: 150, trucks: 1, proc: [0, 19, 22, 27] },
+  W: { name: 'Wide-body', ex: 'bv. Airbus A330', pax: 270, trucks: 2, proc: [0, 26, 30, 36] },
 };
 export const ICECON = [
   { name: 'Geen ijs', need: 0, hot: 999 },
@@ -21,7 +21,7 @@ export const SKEYES = {
   beperkt: { name: 'Capaciteit beperkt', f: 0.5 },
 };
 export const DEFAULTS = {
-  seed: 7, iceCon: 2, perHour: 32, mix: { R: 20, N: 65, W: 15 }, apShare: 30,
+  seed: 7, iceCon: 2, perHour: 32, mix: { R: 20, N: 70, W: 10 }, apShare: 40,
   trucks: { SPc: 5, SPo: 5, APo: 4 }, off: [],
   platform: 'auto', bays: 1, runway: '25R', skeyes: 'normaal', depCap: 40,
   accuracy: 80, replan: 30, deadline: 45, onTime: 85, share: false, goal: 'delay', call: 2, margin: 0.85, fair: 45,

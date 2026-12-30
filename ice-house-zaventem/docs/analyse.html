@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wat zegt de casedata?</title><meta name="description" content="Hoeveel annuleringen en wachttijd waren te vermijden volgens de casedata?"><meta property="og:title" content="Wat zegt de casedata?"><meta property="og:description" content="Hoeveel annuleringen en wachttijd waren te vermijden volgens de casedata?"><meta property="og:image" content="https://yannickvercammen1985.github.io/Data-Science-Syntra1/ice-house-zaventem/assets/preview.jpg"><meta property="og:type" content="website"><meta name="theme-color" content="#070B14"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/deck.css"></head><body><main class="doc"><p><a href="../index.html">Presentatie</a> · <a href="../simulatie.html">Simulatie</a></p><h1>Wat zegt de casedata?</h1>
+<p><strong>Met dezelfde trucks was ongeveer één op de zes annuleringen te vermijden als de twee handlers hun trucks deelden. Alleen de volgorde veranderen helpt bijna niet.</strong></p>
+<p>Bron: 437.138 vluchten van 30/12/2021 tot 30/12/2023 uit de cursuscase, in de vorm waarin <a href="https://github.com/filipvercauteren/de-ice">Filip Vercauteren</a> ze openbaar deelt. De data lijkt gegenereerd (elke dag exact 598 vertrekken) en zegt dus niets zekers over de echte luchthaven of de echte handlers. De berekening hieronder is van ons.</p>
+<h2>Wat er gebeurde</h2>
+<ul>
+<li>Op 230 dagen moest er ontijsd worden, samen 15.752 vluchten.</li>
+<li>1.863 daarvan werden nooit ontijsd en vertrokken niet. Wij tellen ze als geannuleerd.</li>
+<li>1.682 van die annuleringen (90%) vielen op 8 dagen met meer dan 400 ontijzingen.</li>
+<li>Ontijzen duurt langer dan wij dachten: mediaan 22 minuten voor de meeste toestellen, 28 tot 34 voor de grootste.</li>
+</ul>
+<h2>Wat was te vermijden?</h2>
+<p>We speelden elke dag opnieuw af met dezelfde vluchten, spuittijden en trucks. Een korte vlucht die 180 minuten wacht, valt weg. De nabootsing van &quot;zoals toen&quot; geeft 1.860 annuleringen, tegen 1.863 in de data (correlatie per dag 0,9995).</p>
+<table>
+<thead>
+<tr>
+<th>Werkwijze</th>
+<th>Annuleringen</th>
+<th>Verschil</th>
+<th>Wacht op truck</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Zoals toen</td>
+<td>1.860</td>
+<td></td>
+<td>374.876 min</td>
+</tr>
+<tr>
+<td>Volgorde van onze simulatie, contracten blijven</td>
+<td>1.824</td>
+<td>−2%</td>
+<td>405.910 min</td>
+</tr>
+<tr>
+<td>3 in plaats van 6 min tussen twee toestellen</td>
+<td>1.615</td>
+<td>−13%</td>
+<td>349.355 min</td>
+</tr>
+<tr>
+<td>Trucks delen tussen handlers</td>
+<td>1.556</td>
+<td>−16%</td>
+<td>364.847 min</td>
+</tr>
+<tr>
+<td>Delen én 3 min</td>
+<td>1.342</td>
+<td>−28%</td>
+<td>358.940 min</td>
+</tr>
+<tr>
+<td>Ter vergelijking: elke handler één truck extra</td>
+<td>1.440</td>
+<td>−23%</td>
+<td>337.044 min</td>
+</tr>
+</tbody></table>
+<p>De wachttijd telt alleen vluchten die nog vertrokken. Minder annuleringen betekent dus ook meer wachtende vluchten in dat cijfer.</p>
+<p><strong>Op dagen tot 400 ontijzingen</strong> verdwijnen met gedeelde trucks alle annuleringen (168 → 0) en daalt de wachttijd met 40% (110.936 → 67.089 min). <strong>Op de 8 zwaarste dagen</strong> daalt het aantal maar van 1.692 naar 1.556. Daar zijn te weinig trucks.</p>
+<h2>De valkuil: niet elke wachttijd is slechte planning</h2>
+<p>Tussen gepland vertrek en ontijzen zit in totaal 661.915 minuten. Een groot deel daarvan viel terwijl er trucks vrij waren. Dat lijkt slechte planning, maar dat is het niet:</p>
+<ul>
+<li>vluchten zonder ontijzen gaan gemiddeld ook 24 minuten te laat van de gate;</li>
+<li>op dagen met hoogstens 50 ontijzingen is de wachttijd op ontijzen óók gemiddeld 24 minuten.</li>
+</ul>
+<p>Die toestellen waren dus gewoon nog niet klaar. Geven we elk toestel zo&#39;n gewone vertraging, dan komt de nabootsing op ongeveer 715.000 minuten. Dat is zelfs iets meer dan de echte 661.915. Er blijft geen onverklaarde wachttijd over die we aan slechte planning kunnen toeschrijven.</p>
+<h2>Wat dit betekent voor ons voorstel</h2>
+<ol>
+<li><strong>Trucks delen is de sterkste hefboom die één coördinator heeft.</strong> Onze regel &quot;contracten blijven&quot; sluit dat nu uit. Een tussenweg: de airline houdt haar contract, maar op ijsdagen mag ICE HOUSE een truck van de andere handler sturen, met verrekening. De groep moet dit beslissen en bij de handlers toetsen.</li>
+<li><strong>Verkoop geen betere volgorde.</strong> De winst zit in trucks die minder rijden en in delen.</li>
+<li><strong>Beloof niets voor de zwaarste dagen.</strong> Daar helpen alleen meer trucks of minder vluchten.</li>
+</ol>
+<h2>Hoe zeker is dit?</h2>
+<ul>
+<li><strong>De grens van 180 minuten</strong> is een keuze. Bij 120 en 240 minuten blijft de winst van delen ongeveer 16%.</li>
+<li><strong>De 6 minuten tussen twee toestellen</strong> is de waarde die Filip vond om de data na te spelen. Dat 3 minuten haalbaar is, weten we niet.</li>
+<li><strong>Het aantal trucks per dag</strong> is afgeleid: het hoogste aantal dat tegelijk aan het spuiten was. Bij delen veronderstellen we dat elke truck elk toestel kan behandelen.</li>
+<li><strong>Gate of platform</strong> staat niet in de data en zit dus niet in deze berekening.</li>
+</ul>
+<h2>Zelf narekenen</h2>
+<pre><code>git clone https://github.com/filipvercauteren/de-ice
+pip install pandas pyarrow
+python analyse/analyse.py
+PYTHONPATH=analyse python analyse/controle.py
+</code></pre>
+<p>Resultaat per ijsdag: <a href="analyse_per_dag.csv"><code>analyse_per_dag.csv</code></a>.</p>
+</main></body></html>

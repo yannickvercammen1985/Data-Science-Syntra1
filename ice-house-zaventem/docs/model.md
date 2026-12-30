@@ -25,6 +25,8 @@ De simulatie speelt één ochtend af, van 06:00 tot de laatste vlucht weg is. De
 | 45 tot 166 euro per minuut vertraging aan de gate, prijzen 2022 | [EUROCONTROL Standard Inputs, hoofdstuk 16](https://ansperformance.eu/economics/cba/standard-inputs/latest/chapters/cost_of_delay.html) |
 | Eén toestel tegelijk per remote plaats, belangen van de partijen | Cursusboek Practical Business Python, §1.8 |
 | Swissport 5 + 5 trucks, AviaPartner 4, open bakjes niet op het platform, één platform tegelijk open | Cursuscase, via de voorbereiding van een medecursist. Zelf nog na te kijken in `de-icing.pptx` |
+| Spuittijd narrow-body 19, 22, 27 min bij IceCon 1, 2, 3 (regionaal 16, 18, 22; wide-body 26, 30, 36), elk ±15% | Kwartielen uit de [casedata](analyse.md). Dat het laagste kwart bij licht ijs hoort en het hoogste bij zwaar ijs, is onze aanname |
+| Vlootmix 20/70/10 en 40% klanten van AviaPartner | Afgerond uit de casedata |
 | 1 truck voor een narrow-body, 2 voor een wide-body; korte vlucht vervalt na 180 min, lange vluchten vervallen niet | [filipvercauteren/de-ice](https://github.com/filipvercauteren/de-ice), dat hiermee de casedata naspeelt |
 
 ## Wat wij aannemen
@@ -32,7 +34,6 @@ De simulatie speelt één ochtend af, van 06:00 tot de laatste vlucht weg is. De
 | Aanname | Waarde |
 |---|---|
 | Kans dat een toestel ontijsd moet worden bij IceCon 1, 2, 3 | 40%, 75%, 100% |
-| Spuittijd narrow-body bij IceCon 1, 2, 3 | 8, 12, 18 min (regionaal 6, 9, 14; wide-body 14, 20, 30), elk ±15% |
 | Beschermtijd (holdover) bij IceCon 1, 2, 3 | 45, 30, 20 min |
 | Truck klaarmaken na een toestel | 3 min plus rijden aan 25 km/u; 1,5 min op het platform |
 | Bellen en doorgeven, enkel vandaag | 2 min |
@@ -41,7 +42,9 @@ De simulatie speelt één ochtend af, van 06:00 tot de laatste vlucht weg is. De
 | Pieren, taxiwegen, plaats van platformen en ICE HOUSE | schematisch getekend; toestellen 1,5 keer te groot |
 | Welk platform bij welke startbaan hoort | onze keuze |
 
-De 2 minuten beltijd wegen door. Zet je ze op nul, dan daalt de winst bij matig ijs van 1.692 naar 1.113 minuten per ochtend.
+De 2 minuten beltijd wegen door. Zet je ze op nul, dan daalt de winst bij matig ijs van 2.056 naar 1.071 minuten per ochtend.
+
+In de [analyse van de casedata](analyse.md) levert een andere volgorde alleen bijna niets op. De winst in deze simulatie komt vooral van trucks die vroeger vertrekken en minder ver rijden. Zie ze dus als een bovengrens.
 
 ## Wat niet in het model zit
 

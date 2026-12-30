@@ -3,263 +3,283 @@
  "scenarios": {
   "IceCon 1 (licht)": {
    "nu": {
-    "vertraging": 13.6,
-    "wachten": 10,
+    "vertraging": 20.4,
+    "wachten": 16.1,
     "annuleringen": 0,
     "opnieuw": 0,
-    "wide": 16.2,
-    "langste": 45.6
+    "wide": 24.4,
+    "langste": 101.8
    },
    "ice": {
-    "vertraging": 10.8,
-    "wachten": 0.9,
+    "vertraging": 16,
+    "wachten": 3.2,
     "annuleringen": 0,
     "opnieuw": 0,
-    "wide": 13.2,
-    "langste": 33
+    "wide": 21.3,
+    "langste": 69.5
    },
-   "minutenMinder": 544,
+   "minutenMinder": 832,
    "beter": 200
   },
   "IceCon 2 (matig)": {
    "nu": {
-    "vertraging": 28.6,
-    "wachten": 18.1,
-    "annuleringen": 0.1,
+    "vertraging": 62.8,
+    "wachten": 50.1,
+    "annuleringen": 7.3,
     "opnieuw": 0,
-    "wide": 33.7,
-    "langste": 118.9
+    "wide": 50.2,
+    "langste": 222.2
    },
    "ice": {
-    "vertraging": 19.8,
-    "wachten": 5.4,
-    "annuleringen": 0,
+    "vertraging": 52.1,
+    "wachten": 39.2,
+    "annuleringen": 1.6,
     "opnieuw": 0,
-    "wide": 31.3,
-    "langste": 78.6
+    "wide": 70.1,
+    "langste": 179.4
    },
-   "minutenMinder": 1692,
-   "beter": 200
+   "minutenMinder": 2056,
+   "beter": 199
   },
   "IceCon 3 (zwaar)": {
    "nu": {
-    "vertraging": 114.7,
-    "wachten": 85.8,
-    "annuleringen": 16.5,
+    "vertraging": 137.2,
+    "wachten": 95.7,
+    "annuleringen": 38.6,
     "opnieuw": 0,
-    "wide": 63,
-    "langste": 233.7
+    "wide": 77.1,
+    "langste": 265.4
    },
    "ice": {
-    "vertraging": 96,
-    "wachten": 72.3,
-    "annuleringen": 1.6,
+    "vertraging": 133,
+    "wachten": 94.6,
+    "annuleringen": 25.6,
     "opnieuw": 0,
-    "wide": 121.6,
-    "langste": 192.1
+    "wide": 160.2,
+    "langste": 249
    },
-   "minutenMinder": 3586,
-   "beter": 200
+   "minutenMinder": 799,
+   "beter": 158
   },
   "IceCon 3 + laag zicht": {
    "nu": {
-    "vertraging": 122.6,
-    "wachten": 88.1,
-    "annuleringen": 23.6,
-    "opnieuw": 12.2,
-    "wide": 68.2,
-    "langste": 239.3
+    "vertraging": 140,
+    "wachten": 96.3,
+    "annuleringen": 41.3,
+    "opnieuw": 3.3,
+    "wide": 80.4,
+    "langste": 275.8
    },
    "ice": {
-    "vertraging": 114.2,
-    "wachten": 85.4,
-    "annuleringen": 3.8,
-    "opnieuw": 3.9,
-    "wide": 136.3,
-    "langste": 220.5
+    "vertraging": 136.3,
+    "wachten": 95.8,
+    "annuleringen": 26.4,
+    "opnieuw": 1.8,
+    "wide": 163.6,
+    "langste": 251.5
    },
-   "minutenMinder": 1622,
-   "beter": 187
+   "minutenMinder": 705,
+   "beter": 150
   },
   "Laag zicht": {
    "nu": {
-    "vertraging": 88.2,
-    "wachten": 50.2,
-    "annuleringen": 13.4,
-    "opnieuw": 72.5,
-    "wide": 85,
-    "langste": 271
+    "vertraging": 92.5,
+    "wachten": 62.2,
+    "annuleringen": 17,
+    "opnieuw": 24.1,
+    "wide": 77.9,
+    "langste": 257.4
    },
    "ice": {
-    "vertraging": 92.4,
-    "wachten": 79.1,
-    "annuleringen": 3.8,
-    "opnieuw": 4.9,
-    "wide": 89.8,
-    "langste": 337.9
+    "vertraging": 97.2,
+    "wachten": 73.2,
+    "annuleringen": 9,
+    "opnieuw": 2.1,
+    "wide": 109.1,
+    "langste": 264.7
    },
-   "minutenMinder": -811,
-   "beter": 19
+   "minutenMinder": -910,
+   "beter": 29
   },
   "Voorspelling 80%": {
    "nu": {
-    "vertraging": 28.6,
-    "wachten": 18.1,
-    "annuleringen": 0.1,
+    "vertraging": 62.8,
+    "wachten": 50.1,
+    "annuleringen": 7.3,
     "opnieuw": 0,
-    "wide": 33.7,
-    "langste": 118.9
+    "wide": 50.2,
+    "langste": 222.2
    },
    "ice": {
-    "vertraging": 19.8,
-    "wachten": 5.4,
-    "annuleringen": 0,
+    "vertraging": 52.1,
+    "wachten": 39.2,
+    "annuleringen": 1.6,
     "opnieuw": 0,
-    "wide": 31.3,
-    "langste": 78.6
+    "wide": 70.1,
+    "langste": 179.4
    },
-   "minutenMinder": 1692,
-   "beter": 200
+   "minutenMinder": 2056,
+   "beter": 199
   },
   "Voorspelling 50%": {
    "nu": {
-    "vertraging": 28.6,
-    "wachten": 18.1,
-    "annuleringen": 0.1,
+    "vertraging": 62.8,
+    "wachten": 50.1,
+    "annuleringen": 7.3,
     "opnieuw": 0,
-    "wide": 33.7,
-    "langste": 118.9
+    "wide": 50.2,
+    "langste": 222.2
    },
    "ice": {
-    "vertraging": 19.9,
-    "wachten": 5.6,
-    "annuleringen": 0,
+    "vertraging": 52.2,
+    "wachten": 39.4,
+    "annuleringen": 1.7,
     "opnieuw": 0,
-    "wide": 31.4,
-    "langste": 79.4
+    "wide": 70.1,
+    "langste": 179.5
    },
-   "minutenMinder": 1671,
-   "beter": 200
+   "minutenMinder": 2022,
+   "beter": 199
   },
   "Voorspelling 20%": {
    "nu": {
-    "vertraging": 28.6,
-    "wachten": 18.1,
-    "annuleringen": 0.1,
+    "vertraging": 62.8,
+    "wachten": 50.1,
+    "annuleringen": 7.3,
     "opnieuw": 0,
-    "wide": 33.7,
-    "langste": 118.9
+    "wide": 50.2,
+    "langste": 222.2
    },
    "ice": {
-    "vertraging": 20.1,
-    "wachten": 5.9,
-    "annuleringen": 0,
+    "vertraging": 52.5,
+    "wachten": 39.7,
+    "annuleringen": 1.7,
     "opnieuw": 0,
-    "wide": 31.5,
-    "langste": 79.3
+    "wide": 70.4,
+    "langste": 179.9
    },
-   "minutenMinder": 1638,
-   "beter": 200
+   "minutenMinder": 1977,
+   "beter": 199
   },
   "Piloten nooit op tijd, voorspelling 80%": {
    "nu": {
-    "vertraging": 28.6,
-    "wachten": 18.1,
-    "annuleringen": 0.1,
+    "vertraging": 62.8,
+    "wachten": 50.1,
+    "annuleringen": 7.3,
     "opnieuw": 0,
-    "wide": 33.7,
-    "langste": 118.9
+    "wide": 50.2,
+    "langste": 222.2
    },
    "ice": {
-    "vertraging": 22.2,
-    "wachten": 8.9,
-    "annuleringen": 0,
+    "vertraging": 54.6,
+    "wachten": 42.5,
+    "annuleringen": 1.8,
     "opnieuw": 0,
-    "wide": 34.2,
-    "langste": 83.9
+    "wide": 72.9,
+    "langste": 182.3
    },
-   "minutenMinder": 1226,
-   "beter": 200
+   "minutenMinder": 1571,
+   "beter": 198
   },
   "Piloten nooit op tijd, voorspelling 20%": {
    "nu": {
-    "vertraging": 28.6,
-    "wachten": 18.1,
-    "annuleringen": 0.1,
+    "vertraging": 62.8,
+    "wachten": 50.1,
+    "annuleringen": 7.3,
     "opnieuw": 0,
-    "wide": 33.7,
-    "langste": 118.9
+    "wide": 50.2,
+    "langste": 222.2
    },
    "ice": {
-    "vertraging": 24.1,
-    "wachten": 11.7,
-    "annuleringen": 0,
+    "vertraging": 57.4,
+    "wachten": 46.3,
+    "annuleringen": 2,
     "opnieuw": 0,
-    "wide": 35.2,
-    "langste": 84.3
+    "wide": 75,
+    "langste": 185.3
    },
-   "minutenMinder": 865,
-   "beter": 198
+   "minutenMinder": 1030,
+   "beter": 187
   },
   "Trucks delen": {
    "nu": {
-    "vertraging": 28.6,
-    "wachten": 18.1,
-    "annuleringen": 0.1,
+    "vertraging": 62.8,
+    "wachten": 50.1,
+    "annuleringen": 7.3,
     "opnieuw": 0,
-    "wide": 33.7,
-    "langste": 118.9
+    "wide": 50.2,
+    "langste": 222.2
    },
    "ice": {
-    "vertraging": 17.8,
-    "wachten": 2.5,
+    "vertraging": 39.9,
+    "wachten": 23.7,
     "annuleringen": 0,
     "opnieuw": 0,
-    "wide": 25.6,
-    "langste": 51.8
+    "wide": 60.3,
+    "langste": 110
    },
-   "minutenMinder": 2067,
+   "minutenMinder": 4398,
    "beter": 200
+  },
+  "IceCon 3, trucks delen": {
+   "nu": {
+    "vertraging": 137.2,
+    "wachten": 95.7,
+    "annuleringen": 38.6,
+    "opnieuw": 0,
+    "wide": 77.1,
+    "langste": 265.4
+   },
+   "ice": {
+    "vertraging": 144,
+    "wachten": 111.4,
+    "annuleringen": 8.7,
+    "opnieuw": 0,
+    "wide": 162.3,
+    "langste": 229.4
+   },
+   "minutenMinder": -1301,
+   "beter": 10
   },
   "Zonder 2 min beltijd vandaag": {
    "nu": {
-    "vertraging": 25.6,
-    "wachten": 13.9,
-    "annuleringen": 0,
+    "vertraging": 57.6,
+    "wachten": 44.5,
+    "annuleringen": 5.3,
     "opnieuw": 0,
-    "wide": 31.8,
-    "langste": 104.2
+    "wide": 48.3,
+    "langste": 220.6
    },
    "ice": {
-    "vertraging": 19.8,
-    "wachten": 5.4,
-    "annuleringen": 0,
+    "vertraging": 52.1,
+    "wachten": 39.2,
+    "annuleringen": 1.6,
     "opnieuw": 0,
-    "wide": 31.3,
-    "langste": 78.6
+    "wide": 70.1,
+    "langste": 179.4
    },
-   "minutenMinder": 1113,
-   "beter": 200
+   "minutenMinder": 1071,
+   "beter": 190
   },
   "IceCon 3 zonder 2 min beltijd": {
    "nu": {
-    "vertraging": 104.7,
-    "wachten": 77.4,
-    "annuleringen": 10.7,
+    "vertraging": 131.3,
+    "wachten": 90.2,
+    "annuleringen": 33.7,
     "opnieuw": 0,
-    "wide": 60,
-    "langste": 227.1
+    "wide": 75,
+    "langste": 271.5
    },
    "ice": {
-    "vertraging": 96,
-    "wachten": 72.3,
-    "annuleringen": 1.6,
+    "vertraging": 133,
+    "wachten": 94.6,
+    "annuleringen": 25.6,
     "opnieuw": 0,
-    "wide": 121.6,
-    "langste": 192.1
+    "wide": 160.2,
+    "langste": 249
    },
-   "minutenMinder": 1671,
-   "beter": 189
+   "minutenMinder": -322,
+   "beter": 71
   }
  }
 }
