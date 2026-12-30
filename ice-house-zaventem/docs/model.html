@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zo rekent de simulatie</title><meta name="description" content="Hoe de simulatie rekent, met alle aannames en bronnen."><meta property="og:title" content="Zo rekent de simulatie"><meta property="og:description" content="Hoe de simulatie rekent, met alle aannames en bronnen."><meta property="og:image" content="https://yannickvercammen1985.github.io/Data-Science-Syntra1/ice-house-zaventem/assets/preview.jpg"><meta property="og:type" content="website"><meta name="theme-color" content="#070B14"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/deck.css"></head><body><main class="doc"><p><a href="../index.html">Presentatie</a> · <a href="../simulatie.html">Simulatie</a></p><h1>Zo rekent de simulatie</h1>
+<p>De simulatie speelt één ochtend af, van 06:00 tot de laatste vlucht weg is. Dezelfde vluchten, met hetzelfde weer en dezelfde trucks, gaan twee keer door het model: één keer zoals vandaag en één keer met ICE HOUSE. Het verschil komt dus alleen van de werkwijze.</p>
+<p><strong>Dit is een denkmodel, geen meting.</strong> De meeste getallen hieronder zijn aannames van ons. Swissport en AviaPartner zijn de handlers uit de cursuscase. Hun resultaten in de simulatie zeggen niets over de echte bedrijven.</p>
+<h2>De twee werkwijzen</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Vandaag</th>
+<th>ICE HOUSE</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Aanvraag</td>
+<td>rond het moment dat het toestel klaar is</td>
+<td>45 min vooraf, bij één coördinator</td>
+</tr>
+<tr>
+<td>Volgorde</td>
+<td>per handler: lange vluchten eerst, dan wie het luidst roept</td>
+<td>kort werk eerst, maar wie langer dan 45 min wacht gaat voor</td>
+</tr>
+<tr>
+<td>Welke truck?</td>
+<td>de truck die het langst vrij is</td>
+<td>de dichtste vrije truck van de juiste handler</td>
+</tr>
+<tr>
+<td>Voorsprong</td>
+<td>geen</td>
+<td>truck vertrekt voor het toestel klaar is</td>
+</tr>
+<tr>
+<td>Startbaan</td>
+<td>niet bekeken</td>
+<td>pas spuiten als het toestel op tijd kan starten</td>
+</tr>
+<tr>
+<td>Herplannen</td>
+<td>per oproep</td>
+<td>elke 30 min, nieuwe aanvragen sluiten achteraan aan</td>
+</tr>
+</tbody></table>
+<h2>Wat uit een bron komt</h2>
+<table>
+<thead>
+<tr>
+<th>Gegeven</th>
+<th>Bron</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ligging en lengte van de drie banen</td>
+<td><a href="https://ops.skeyes.be/html/belgocontrol_static/eaip/eAIP_Main/html/eAIP/EB-AD-2.EBBR-en-GB.html">eAIP van skeyes, EBBR AD 2</a>, geraadpleegd op 30/12/2026</td>
+</tr>
+<tr>
+<td>Drie remote platformen: Whiskey, Mike en South</td>
+<td><a href="https://www.brusselsairport.be/brusselsairportnews/nl/december-2019/luchthavenwinteroperaties-wat-is-dat">Brussels Airport, december 2019</a></td>
+</tr>
+<tr>
+<td>Baan sneeuwvrij maken: een half uur zonder starts</td>
+<td><a href="https://www.brusselsairport.be/en/airport-operations/operations/airport-operations-plan/apoc/sos-winter-weather">Brussels Airport, SOS winter weather</a></td>
+</tr>
+<tr>
+<td>45 tot 166 euro per minuut vertraging aan de gate, prijzen 2022</td>
+<td><a href="https://ansperformance.eu/economics/cba/standard-inputs/latest/chapters/cost_of_delay.html">EUROCONTROL Standard Inputs, hoofdstuk 16</a></td>
+</tr>
+<tr>
+<td>Eén toestel tegelijk per remote plaats, belangen van de partijen</td>
+<td>Cursusboek Practical Business Python, §1.8</td>
+</tr>
+<tr>
+<td>Swissport 5 + 5 trucks, AviaPartner 4, open bakjes niet op het platform, één platform tegelijk open</td>
+<td>Cursuscase, via de voorbereiding van een medecursist. Zelf nog na te kijken in <code>de-icing.pptx</code></td>
+</tr>
+<tr>
+<td>1 truck voor een narrow-body, 2 voor een wide-body; korte vlucht vervalt na 180 min, lange vluchten vervallen niet</td>
+<td><a href="https://github.com/filipvercauteren/de-ice">filipvercauteren/de-ice</a>, dat hiermee de casedata naspeelt</td>
+</tr>
+</tbody></table>
+<h2>Wat wij aannemen</h2>
+<table>
+<thead>
+<tr>
+<th>Aanname</th>
+<th>Waarde</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kans dat een toestel ontijsd moet worden bij IceCon 1, 2, 3</td>
+<td>40%, 75%, 100%</td>
+</tr>
+<tr>
+<td>Spuittijd narrow-body bij IceCon 1, 2, 3</td>
+<td>8, 12, 18 min (regionaal 6, 9, 14; wide-body 14, 20, 30), elk ±15%</td>
+</tr>
+<tr>
+<td>Beschermtijd (holdover) bij IceCon 1, 2, 3</td>
+<td>45, 30, 20 min</td>
+</tr>
+<tr>
+<td>Truck klaarmaken na een toestel</td>
+<td>3 min plus rijden aan 25 km/u; 1,5 min op het platform</td>
+</tr>
+<tr>
+<td>Bellen en doorgeven, enkel vandaag</td>
+<td>2 min</td>
+</tr>
+<tr>
+<td>Startcapaciteit skeyes</td>
+<td>40 per uur; bij laag zicht 60% daarvan</td>
+</tr>
+<tr>
+<td>Pushback en taxi</td>
+<td>4 min plus taxi aan 30 km/u</td>
+</tr>
+<tr>
+<td>Pieren, taxiwegen, plaats van platformen en ICE HOUSE</td>
+<td>schematisch getekend; toestellen 1,5 keer te groot</td>
+</tr>
+<tr>
+<td>Welk platform bij welke startbaan hoort</td>
+<td>onze keuze</td>
+</tr>
+</tbody></table>
+<p>De 2 minuten beltijd wegen door. Zet je ze op nul, dan daalt de winst bij matig ijs van 1.692 naar 1.113 minuten per ochtend.</p>
+<h2>Wat niet in het model zit</h2>
+<ul>
+<li>aankomsten, en trucks die moeten bijtanken</li>
+<li>personeel plannen op basis van de voorspelling</li>
+<li>passagiers die een overstap missen</li>
+<li>de kost van de tool en van de bemanning</li>
+</ul>
+<h2>Zelf narekenen</h2>
+<pre><code>npm install
+npm test
+node scripts/results.mjs
+</code></pre>
+<p><code>results.mjs</code> rekent alle cijfers uit de presentatie opnieuw uit, over 200 ochtenden per scenario, en schrijft ze naar <code>docs/resultaten.json</code>.</p>
+</main></body></html>

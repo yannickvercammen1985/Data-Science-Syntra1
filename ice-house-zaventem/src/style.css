@@ -1,0 +1,8 @@
+@font-face{font-family:"IBM Plex Sans";src:url(fonts/sans-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(fonts/sans-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{color-scheme:dark;--bg:#070B14;--panel:#0E1626;--line:#22344F;--fg:#E6EEF8;--mut:#9DB0CA;--ice:#4CB4FF;--amber:#F5A524;--green:#5FD39A;--red:#FF7B7B;--sp:#FF8A3D;--ap:#C9B8FF;--sans:"IBM Plex Sans","Segoe UI",Arial,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--sans)}
+a{color:var(--ice);text-underline-offset:3px}button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:#13203a;border:1px solid var(--line);border-radius:7px;padding:7px 12px}button:hover{border-color:#4a6a96}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}.pri{background:var(--ice);border-color:var(--ice);color:#04101d;font-weight:600}.mut{color:var(--mut)}
