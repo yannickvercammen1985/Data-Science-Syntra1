@@ -1,6 +1,6 @@
 # ICE HOUSE: één coördinator voor al het ontijzen
 
-**[Bekijk de presentatie](https://yannickvercammen1985.github.io/Data-Science-Syntra1/ice-house-zaventem/)** (minder dan 5 minuten lezen) · **[Open de 3D-simulatie](https://yannickvercammen1985.github.io/Data-Science-Syntra1/ice-house-zaventem/simulatie.html)** · **[Opdracht voor Steve](https://yannickvercammen1985.github.io/Data-Science-Syntra1/ice-house-zaventem/docs/opdracht-steve.html)**
+**[Bekijk de presentatie](https://yannickvercammen1985.github.io/Data-Science-Syntra1/ice-house-zaventem/)** (minder dan 5 minuten lezen) · **[Open de 3D-simulatie](https://yannickvercammen1985.github.io/Data-Science-Syntra1/ice-house-zaventem/simulatie.html)**
 
 [![De simulatie van ICE HOUSE](assets/preview.jpg)](https://yannickvercammen1985.github.io/Data-Science-Syntra1/ice-house-zaventem/simulatie.html)
 
@@ -28,7 +28,6 @@ Werkt in de browser, ook op een telefoon. Er wordt niets geïnstalleerd of opges
 | `tests/` | 15 tests op het rekenmodel (`npm test`) |
 | [`docs/model.md`](docs/model.md) | alle aannames en bronnen |
 | [`docs/analyse.md`](docs/analyse.md), `analyse/` | analyse van 437.138 vluchten uit de casedata |
-| [`docs/opdracht-steve.md`](docs/opdracht-steve.md) | analyse van de vermijdbare vertraging |
 | [`docs/logboek.md`](docs/logboek.md) | beslissingen, en wat AI voorstelde |
 | [`docs/ICE-HOUSE-presentatie.pptx`](docs/ICE-HOUSE-presentatie.pptx) | bewerkbare presentatie met sprekersnotities |
 

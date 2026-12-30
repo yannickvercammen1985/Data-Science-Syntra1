@@ -11,7 +11,6 @@ Wie stelde wat voor, wat namen we over, en waarom. Ingevuld op 30/12/2026 door C
 | 15/12 | Piloten beslissen vóór een deadline | groep | overgenomen | Zonder tijdige melding kan een truck niet op voorhand vertrekken. |
 | 15/12 | Om de 30 minuten herplannen, met de plaats van elke truck | instructeur | overgenomen | Het weer en de vluchten veranderen, en een plan met een truck aan de andere kant van de luchthaven is onuitvoerbaar. |
 | 15/12 | Tonen wie wat doet, met welke data en wanneer | instructeur | overgenomen, slide 5 | Een planner moet zijn dag erin herkennen. |
-| 15/12 | Vermijdbare vertraging apart laten berekenen door Steve | instructeur | loopt | Een onafhankelijk cijfer is geloofwaardiger dan het onze. |
 | 30/12 | Eerst de afspraak met piloten, dan pas het model | AI | overgenomen in deze versie | Volgt de filtervraag uit de les: los eerst op wat zonder model kan. |
 | 30/12 | Deadline op 45 minuten | AI | overgenomen als aanname | Een startwaarde om mee te testen; na te vragen bij de airlines. |
 | 30/12 | Wie langer dan 45 minuten wacht, gaat voor | AI | overgenomen | Zonder die regel won ICE HOUSE deels door lange vluchten uren te laten wachten. |
