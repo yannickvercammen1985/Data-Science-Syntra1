@@ -22,10 +22,12 @@ Werkt in de browser, ook op een telefoon. Er wordt niets geïnstalleerd of opges
 | Bestand | Inhoud |
 |---|---|
 | `src/engine.js` | het rekenmodel, zonder beeld |
-| `src/geo.js` | plattegrond: echte banen, schematische gebouwen, kortste route |
+| `src/geo.js` | plattegrond: echte banen, schematische gebouwen, dienstwegen, kortste route |
 | `src/world.js`, `src/app.js` | 3D-beeld en bediening |
 | `src/slides.mjs` | tekst van de presentatie, voor web én PowerPoint |
-| `tests/` | 15 tests op het rekenmodel (`npm test`) |
+| `src/motion.js` | beweging en verkeersregeling: niemand vertrekt voor zijn hele route vrij is |
+| `tests/` | 30 tests, waarvan 15 op verkeer en botsingen (`npm test`, duurt enkele minuten) |
+| `scripts/botsingen.mjs` | zoekt botsingen in honderden willekeurige ochtenden |
 | [`docs/model.md`](docs/model.md) | alle aannames en bronnen |
 | [`docs/analyse.md`](docs/analyse.md), `analyse/` | analyse van 437.138 vluchten uit de casedata |
 | [`docs/logboek.md`](docs/logboek.md) | beslissingen, en wat AI voorstelde |

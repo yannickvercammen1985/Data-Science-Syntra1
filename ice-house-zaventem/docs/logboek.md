@@ -17,6 +17,7 @@ Wie stelde wat voor, wat namen we over, en waarom. Ingevuld op 30/12/2026 door C
 | 30/12 | Ook tonen waar ICE HOUSE niet helpt | AI | overgenomen, slide 6 | Bij laag zicht is de startbaan het knelpunt, niet de trucks. |
 | 30/12 | Spuittijden uit de casedata in plaats van geschat | AI | overgenomen | Onze schatting was te laag: 12 minuten, in de data 22. De winst werd daardoor kleiner en eerlijker. |
 | 30/12 | Proef van twee maanden, eerst meedraaien zonder te beslissen | AI | overgenomen in deze versie | De planner kan vergelijken voor hij de tool moet vertrouwen. |
+| 31/12 | Verkeersregeling in de simulatie: niemand vertrekt voor zijn route vrij is | medecursist (zag de botsingen), AI (oplossing) | overgenomen | Toestellen en trucks reden door elkaar. De cijfers veranderden licht en zijn overal bijgewerkt. |
 | 30/12 | Trucks delen op ijsdagen, met verrekening | AI | **nog te beslissen door de groep** | In de data de sterkste hefboom, maar het botst met de contracten. |
 
 ## Wat we verwierpen

@@ -39,12 +39,28 @@ De simulatie speelt één ochtend af, van 06:00 tot de laatste vlucht weg is. De
 | Bellen en doorgeven, enkel vandaag | 2 min |
 | Startcapaciteit skeyes | 40 per uur; bij laag zicht 60% daarvan |
 | Pushback en taxi | 4 min plus taxi aan 30 km/u |
-| Pieren, taxiwegen, plaats van platformen en ICE HOUSE | schematisch getekend; toestellen 1,5 keer te groot |
+| Pieren, taxiwegen, plaats van platformen en ICE HOUSE | schematisch getekend; toestellen 1,3 keer en trucks 2 keer te groot |
+| Dienstwegen, onderdoorgangen, depot en aantal standplaatsen (92) | onze keuze, zodat er genoeg plaats is |
+| Aanschuiven bij de baan | hoogstens 5 toestellen tegelijk; de rest wacht op de standplaats |
+| Beschermtijd verstreken voor het vertrek | het toestel wordt ter plaatse opnieuw ontijsd |
 | Welk platform bij welke startbaan hoort | onze keuze |
 
-De 2 minuten beltijd wegen door. Zet je ze op nul, dan daalt de winst bij matig ijs van 2.056 naar 1.071 minuten per ochtend.
+De 2 minuten beltijd wegen door. Zet je ze op nul, dan daalt de winst bij matig ijs van 2.001 naar 875 minuten per ochtend. Bij zwaar ijs verdwijnt de tijdwinst dan helemaal; er blijven wel minder annuleringen (35 naar 24).
 
 In de [analyse van de casedata](analyse.md) levert een andere volgorde alleen bijna niets op. De winst in deze simulatie komt vooral van trucks die vroeger vertrekken en minder ver rijden. Zie ze dus als een bovengrens.
+
+## Verkeersregeling: niemand raakt elkaar
+
+In de eerste versie hield een toestel geen rekening met de andere. Een medecursist zag daardoor botsingen. Sinds 31/12/2026 geldt:
+
+- Trucks rijden op eigen dienstwegen. Ze kruisen een taxibaan alleen als die vrij is.
+- Elk toestel en elke truck krijgt vóór vertrek een volledige route in de tijd. Raakt die ergens een ander voertuig, dan wacht het op een veilige plek tot de hele route vrij is.
+- Toestellen naar dezelfde bestemming rijden in dezelfde richting. Bij de baan schuiven ze aan met vaste afstand.
+- Op een standplaats staat nooit meer dan één toestel. Is alles bezet, dan komt het volgende later aan.
+
+De controle vergelijkt om de 1,2 seconden de omtrek van alle voertuigen die bij elkaar in de buurt zijn, en nog fijner zodra er iets dichtbij beweegt. Ze gebruikt dezelfde posities als het 3D-beeld. In een proef met 300 ochtenden met willekeurige, ook extreme instellingen (beide werkwijzen, 93.980 vluchten) vond ze geen enkele botsing. De kleinste marge was 0,8 meter tussen twee trucks, 1 meter tussen een toestel en een truck, en 9,6 meter tussen twee toestellen ([resultaat](botsingscontrole.json)).
+
+De controle kijkt naar toestellen en trucks onderling, niet naar gebouwen of slurven. Ze loopt van 05:00 tot 18:20.
 
 ## Wat niet in het model zit
 
@@ -59,6 +75,7 @@ In de [analyse van de casedata](analyse.md) levert een andere volgorde alleen bi
 npm install
 npm test
 node scripts/results.mjs
+node scripts/botsingen.mjs 300 1001
 ```
 
 `results.mjs` rekent alle cijfers uit de presentatie opnieuw uit, over 200 ochtenden per scenario, en schrijft ze naar `docs/resultaten.json`.

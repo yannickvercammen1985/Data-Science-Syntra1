@@ -6,15 +6,15 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { STANDS, RUNWAYS, CONFIGS, PLATFORMS, ICEHOUSE, DESKS, DEPOT, PIERS, TERMINAL, LANES, route } from './geo.js';
-import { ICECON } from './engine.js';
+import { STANDS, RUNWAYS, CONFIGS, PLATFORMS, ICEHOUSE, DESKS, PIERS, TERMINAL, LANES, ROADS } from './geo.js';
+import { ICECON, iced } from './engine.js';
+import { PS, TS, DIM, flightPose, truckPose, segAt, turn } from './motion.js';
 
 const S = 0.1;                                   // 1 eenheid = 10 m
 const X = (u) => u * S, Z = (v) => -v * S;
 const W3 = (p, y = 0) => new THREE.Vector3(X(p[0]), y, Z(p[1]));
 const C = { ice: 0x4cb4ff, amber: 0xf5a524, green: 0x5fd39a, red: 0xff6b6b, sp: 0xff8a3d, ap: 0xc9b8ff };
-const PS = 1.5;                                  // toestellen 1,5x zo groot getekend voor leesbaarheid
-const DIM = { R: { L: 36, span: 29, r: 1.6 }, N: { L: 38, span: 36, r: 2.0 }, W: { L: 60, span: 58, r: 2.8 } };
+const TU = S * TS;                               // truckmaat
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
@@ -53,12 +53,12 @@ function planeGeo(k) {      // neus naar +x, in eenheden van 10 m
   return { body: merge(P), fin: merge([fin]) };
 }
 function truckGeo() {
-  const u = .24;     // ~2,4x zo groot getekend
+  const u = TU;
   const base = [box(u * 7.5, u * .5, u * 2.3, 0, u * .75, 0, 0x2a3440), box(u * 4.1, u * 1.9, u * 2.3, -u * 1.2, u * 1.95, 0, 0xe9eef4), box(u * 4.15, u * .25, u * 2.34, -u * 1.2, u * 1.6, 0, 0xf5a524)];
   for (const x of [2.5, -1.6, -2.9]) for (const z of [1, -1]) base.push(paint(new THREE.CylinderGeometry(u * .5, u * .5, u * .4, 12).rotateX(Math.PI / 2).translate(u * x, u * .5, z * u * 1.05), 0x0c1015));
   const cab = [box(u * 1.9, u * 1.9, u * 2.2, u * 2.4, u * 1.95, 0, 0xffffff)];
   const glass = [box(u * .08, u * .8, u * 1.9, u * 3.36, u * 2.3, 0, 0x16232f)];
-  const boom = [box(u * 6.4, u * .32, u * .32, u * 3.2, 0, 0, 0xf0f3f7)], open = [box(u * 1.1, u * .9, u * 1.3, u * 6.7, 0, 0, 0xf5a524)], closed = [box(u * 1.4, u * 1.4, u * 1.5, u * 6.8, u * .1, 0, 0x9fd4ff)];
+  const boom = [box(u * 5, u * .32, u * .32, u * 2.5, 0, 0, 0xf0f3f7)], open = [box(u * 1.1, u * .9, u * 1.3, u * 5.3, 0, 0, 0xf5a524)], closed = [box(u * 1.4, u * 1.4, u * 1.5, u * 5.3, u * .1, 0, 0x9fd4ff)];
   return { base: merge([...base, ...glass]), cab: merge(cab), boomO: merge([...boom, ...open]), boomC: merge([...boom.map((g) => g.clone()), ...closed]) };
 }
 function tex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; }
@@ -107,16 +107,17 @@ export function createWorld(canvas, opts = {}) {
   asphalt.map = tex(256, 256, (g, w, h) => { g.fillStyle = '#3a434e'; g.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { const s = prand(i); g.fillStyle = `rgba(${s > .5 ? '205,222,240' : '14,20,28'},${.05 + .1 * prand(i + 3)})`; g.fillRect(prand(i + 1) * w, prand(i + 2) * h, 2, 2); } g.strokeStyle = 'rgba(15,20,28,.55)'; g.strokeRect(0, 0, w, h); }, [1, 1]);
   const slab = (u0, u1, v0, v1, y) => { const w = Math.abs(u1 - u0) * S, d = Math.abs(v1 - v0) * S, g = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), uvA = g.attributes.uv; for (let i = 0; i < uvA.count; i++) uvA.setXY(i, uvA.getX(i) * w / 6, uvA.getY(i) * d / 6); const m = new THREE.Mesh(g, asphalt); m.position.set(X((u0 + u1) / 2), y, Z((v0 + v1) / 2)); m.receiveShadow = true; scene.add(m); };
   asphalt.map.wrapS = asphalt.map.wrapT = THREE.RepeatWrapping;
-  slab(-900, 375, -790, 240, .0); slab(-1620, -820, -560, 150, .0); slab(-1420, -900, 60, 240, .005);
+  slab(-900, 375, -805, 240, .0); slab(-1840, -820, -650, 60, .0); slab(-1660, -900, 50, 240, .005);
   for (const [a, b] of LANES) { const h = 17; slab(Math.min(a[0], b[0]) - h, Math.max(a[0], b[0]) + h, Math.min(a[1], b[1]) - h, Math.max(a[1], b[1]) + h, .012); }
-  for (const p of Object.values(PLATFORMS)) slab(p.at[0] - 95, p.at[0] + 95, p.at[1] - 85, p.at[1] + 85, .016);
+  for (const p of Object.values(PLATFORMS)) { const q = p.pads.map((x) => x.at[0]), v = [p.pads[0].in[1], p.pads[0].out[1]]; slab(Math.min(...q) - 75, Math.max(...q) + 75, Math.min(...v), Math.max(...v), .010); }
   const strip = (a, b, w, y, mat) => { const p = W3(a), q = W3(b), l = p.distanceTo(q), g = new THREE.PlaneGeometry(l, w * S).rotateX(-Math.PI / 2), m = new THREE.Mesh(g, mat); m.position.copy(p).add(q).multiplyScalar(.5); m.position.y = y; m.rotation.y = Math.atan2(-(q.z - p.z), q.x - p.x); m.receiveShadow = true; scene.add(m); return m; };
   const yel = new THREE.MeshBasicMaterial({ color: 0xc99a2e }), plainAsphalt = new THREE.MeshStandardMaterial({ color: 0x3a434e, roughness: .85 });
   for (const [a, b] of LANES) strip(a, b, 1.2, .03, yel);
   for (const s of STANDS) strip(s.pos, s.lane, .9, .03, yel);
   for (const c of Object.values(CONFIGS)) { strip(c.hold, c.start, 34, .014, plainAsphalt); strip(c.hold, c.start, 1.2, .032, yel); }
-  for (const p of Object.values(PLATFORMS)) { strip(p.lane, p.at, 40, .015, plainAsphalt); strip(p.lane, p.at, 1.2, .032, yel); }
-  strip([560, -170], [160, -170], 26, .013, plainAsphalt);
+  for (const p of Object.values(PLATFORMS)) for (const q of p.pads) strip(q.in, q.out, 1.2, .032, yel);
+  // dienstwegen: alleen voor trucks, met witte randen
+  { const rm = new THREE.MeshStandardMaterial({ color: 0x59636f, roughness: .9 }), wl = new THREE.MeshBasicMaterial({ color: 0x9fb0c2 }); for (const [a, b] of ROADS) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], e = 5.8, A = [a[0] - d[0] * e, a[1] - d[1] * e], B = [b[0] + d[0] * e, b[1] + d[1] * e]; strip(A, B, 11.6, .036, rm); for (let s = 6; s < l; s += 14) strip([a[0] + d[0] * s, a[1] + d[1] * s], [a[0] + d[0] * (s + 5), a[1] + d[1] * (s + 5)], .5, .041, wl); } }
   const lights = { e: [], g: [], b: [], r: [] };
   for (const r of RUNWAYS) {
     const len = Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]);
@@ -136,12 +137,12 @@ export function createWorld(canvas, opts = {}) {
 
   // ---------- schijnwerpers op de standplaatsen
   const pool = new THREE.MeshBasicMaterial({ map: tex(128, 128, (g) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,222,180,.40)'); q.addColorStop(.5, 'rgba(255,200,140,.15)'); q.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
-  { const l = [...STANDS.map((s) => [s.pos[0], s.pos[1], 15]), ...Object.values(PLATFORMS).map((s) => [s.at[0], s.at[1], 20])]; const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pool, l.length); l.forEach((s, i) => m.setMatrixAt(i, new THREE.Matrix4().makeScale(s[2], 1, s[2]).setPosition(X(s[0]), .045, Z(s[1])))); m.frustumCulled = false; m.renderOrder = 1; scene.add(m); }
+  { const l = [...STANDS.map((s) => [s.pos[0], s.pos[1], 15]), ...Object.values(PLATFORMS).flatMap((s) => s.pads.map((q) => [q.at[0], q.at[1], 15]))]; const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pool, l.length); l.forEach((s, i) => m.setMatrixAt(i, new THREE.Matrix4().makeScale(s[2], 1, s[2]).setPosition(X(s[0]), .045, Z(s[1])))); m.frustumCulled = false; m.renderOrder = 1; scene.add(m); }
   // ---------- gebouwen
   const win = (cols, rows, warm) => tex(cols * 8, rows * 12, (g, w, h) => { g.fillStyle = '#05080d'; g.fillRect(0, 0, w, h); for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) { const q = prand(x * 31 + y * 7 + warm); if (q > .22) { g.fillStyle = q > .85 ? '#8fc4ff' : `rgba(255,${190 + q * 40 | 0},${120 + q * 60 | 0},${.45 + q * .5})`; g.fillRect(x * 8 + 1, y * 12 + 3, 6, 6); } } });
   const building = (u0, u1, v0, v1, h, hex, seed = 1, rows = 3) => { const w = (u1 - u0) * S, d = (v1 - v0) * S; const mk = (n) => new THREE.MeshStandardMaterial({ color: hex, roughness: .55, metalness: .25, emissive: 0xffffff, emissiveMap: win(Math.max(4, Math.round(n * 1.6)), rows, seed), emissiveIntensity: .95 }); const roof = new THREE.MeshStandardMaterial({ color: 0xb9c9da, roughness: .95 }); const a = mk(d), b = mk(w); const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [a, a, roof, roof, b, b]); m.position.set(X((u0 + u1) / 2), h / 2, Z((v0 + v1) / 2)); m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
   building(TERMINAL.u0, TERMINAL.u1, TERMINAL.v0, TERMINAL.v1, 3.4, 0x8295aa, 3, 5); building(-560, -60, -770, -690, 5, 0x9aabbf, 5, 7);
-  for (const p of PIERS) { building(p.u - p.w / 2, p.u + p.w / 2, p.v0, p.v1, 1.9, 0x8ca0b6, p.u, 2); building(p.u - 7, p.u + 7, p.v0 + 30, p.v1 - 20, 2.5, 0x6fa8d8, p.u + 1, 1); }
+  for (const p of PIERS) { let v = p.v0; for (const g of p.gaps) { if (g - 8 > v + 1) building(p.u - p.w / 2, p.u + p.w / 2, v, g - 8, 1.9, 0x8ca0b6, p.u, 2); const o = building(p.u - p.w / 2, p.u + p.w / 2, g - 8, g + 8, .9, 0x8ca0b6, p.u, 1); o.position.y = 1.45; v = g + 8; } building(p.u - p.w / 2, p.u + p.w / 2, v, p.v1, 1.9, 0x8ca0b6, p.u, 2); const o = building(p.u - 7, p.u + 7, p.v0 + 30, p.v1 - 20, .6, 0x6fa8d8, p.u + 1, 1); o.position.y = 2.2; }
   for (let k = 0; k < 5; k++) building(-1500 + k * 170, -1380 + k * 170, 830 + k * 72, 930 + k * 72, 2.4, 0x5f6f81, 40 + k, 1);   // vrachtzone, schematisch
   for (let k = 0; k < 4; k++) building(330 + k * 0 + (k % 2) * 90, 400 + (k % 2) * 90, -740 + (k >> 1) * 90, -670 + (k >> 1) * 90, 2.2, 0x6a7b8e, 60 + k, 2);
   const jb = []; for (const s of STANDS) if (s.area.startsWith('Pier')) jb.push([s.pos[0] + s.nose[0] * 30, s.pos[1] + 14]);
@@ -168,8 +169,8 @@ export function createWorld(canvas, opts = {}) {
   const hit = new THREE.Mesh(new THREE.SphereGeometry(8, 12, 8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = HY; hub.add(hit);
 
   // ---------- aparte dispatch per handler (vandaag)
-  const desks = {}; for (const h of ['SP', 'AP']) { const g = new THREE.Group(), col = h === 'SP' ? C.sp : C.ap; const b = new THREE.Mesh(new THREE.BoxGeometry(5, 2.2, 5), new THREE.MeshStandardMaterial({ color: 0x33414f, emissive: col, emissiveIntensity: .25, roughness: .4 })); b.position.y = 1.1; b.castShadow = true; const o = new THREE.Mesh(new THREE.SphereGeometry(1.5, 32, 20), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9 })); o.position.y = 5.2; const m = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, 3, 8), new THREE.MeshStandardMaterial({ color: 0x9aa9b8 })); m.position.y = 3.2; g.add(b, o, m); g.position.copy(W3([DESKS[h][0] - 65, DESKS[h][1]])); scene.add(g); desks[h] = { g, o, b }; }
-  const platRing = new THREE.Mesh(new THREE.RingGeometry(9.8, 10.3, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.ice, transparent: true, opacity: .8 })); platRing.position.y = .07; scene.add(platRing);
+  const desks = {}; for (const h of ['SP', 'AP']) { const g = new THREE.Group(), col = h === 'SP' ? C.sp : C.ap; const b = new THREE.Mesh(new THREE.BoxGeometry(5, 2.2, 5), new THREE.MeshStandardMaterial({ color: 0x33414f, emissive: col, emissiveIntensity: .25, roughness: .4 })); b.position.y = 1.1; b.castShadow = true; const o = new THREE.Mesh(new THREE.SphereGeometry(1.5, 32, 20), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9 })); o.position.y = 5.2; const m = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, 3, 8), new THREE.MeshStandardMaterial({ color: 0x9aa9b8 })); m.position.y = 3.2; g.add(b, o, m); g.position.copy(W3(DESKS[h])); scene.add(g); desks[h] = { g, o, b }; }
+  const ringM = new THREE.MeshBasicMaterial({ color: C.ice, transparent: true, opacity: .8 }), platRings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(4.9, 5.2, 72).rotateX(-Math.PI / 2), ringM); m.position.y = .07; scene.add(m); return m; });
 
   // ---------- toestellen en trucks (instanced)
   const MAXF = 420, ob = new THREE.Object3D(), col = new THREE.Color(), planes = {};
@@ -196,40 +197,6 @@ export function createWorld(canvas, opts = {}) {
 
   // ================= toestand op tijdstip t =================
   let run = null, P = null, layers = { data: true, snow: true }, sel = null; const poses = { f: [], t: [] };
-  const at = (pts, len, s) => { s = clamp(s, 0, len); for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (s <= d || i === pts.length - 1) { const k = d ? s / d : 0; return [mix(pts[i - 1][0], pts[i][0], k), mix(pts[i - 1][1], pts[i][1], k)]; } s -= d; } return pts[0]; };
-  const plen = (pts) => { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return l; };
-  const turn = (a, b, k) => { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return a + d * k; };
-  const onPath = (pts, len, s, e = 26) => { const a = at(pts, len, s - e), b = at(pts, len, s + e); const c = at(pts, len, s); const near = Math.min(s, len - s) < e; return { p: near ? c : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], h: Math.atan2(b[1] - a[1], b[0] - a[0]) }; };
-  const segAt = (o, t) => { const s = o.segs; let i = o._i || 0; if (i >= s.length || s[i].t0 > t) i = 0; while (i < s.length - 1 && t >= s[i].t1) i++; o._i = i; return s[i]; };
-  const backPath = () => { const c = CONFIGS[P.runway], far = P.runway === '07L' ? [1560, 480] : P.runway === '07R' ? [-860, 480] : [-1640, 480]; return route(c.hold, far); };
-
-  function flightPose(f, t, rank) {
-    const s = segAt(f, t); if (!s || t < s.t0 - .01) return null; const c = CONFIGS[P.runway];
-    if (s.kind === 'gate' || (s.kind === 'ontijzen' && !s.platform) || s.kind === 'geannuleerd') { if (t > s.t1 + .01) return null; const st = STANDS[s.stand]; return { p: st.pos, h: Math.atan2(st.nose[1], st.nose[0]), y: 0, s }; }
-    if (s.kind === 'ontijzen' || s.kind === 'wacht platform') { const pl = PLATFORMS[run.platId], h = Math.atan2(pl.at[1] - pl.lane[1], pl.at[0] - pl.lane[0]); const q = s.kind === 'ontijzen' ? [s.bay * 78, 0] : [0, 85 + 62 * (rank.plat.indexOf(f.i))]; return { p: [pl.at[0] + Math.sin(h) * q[0] - Math.cos(h) * q[1], pl.at[1] - Math.cos(h) * q[0] - Math.sin(h) * q[1]], h, y: 0, s }; }
-    if (s.kind === 'taxi') {
-      const len = s._l ??= plen(s.pts);
-      if (s.push) { const st = f.stand, h0 = Math.atan2(st.nose[1], st.nose[0]), l0 = Math.hypot(s.pts[1][0] - s.pts[0][0], s.pts[1][1] - s.pts[0][1]), k = (t - s.t0) / s.push; if (k < 1) { const e = smooth(clamp(k * 1.25)), nx = s.pts[2] ? Math.atan2(s.pts[2][1] - s.pts[1][1], s.pts[2][0] - s.pts[1][0]) : h0; return { p: at(s.pts, len, l0 * e), h: turn(h0, nx, smooth(clamp((k - .5) * 2))), y: 0, s }; }
-        const r = l0 + (len - l0) * clamp((t - s.t0 - s.push) / (s.t1 - s.t0 - s.push)), q = onPath(s.pts, len, r); if (r - l0 < 40) { const nx = Math.atan2(s.pts[2][1] - s.pts[1][1], s.pts[2][0] - s.pts[1][0]); return { p: at(s.pts, len, r), h: nx, y: 0, s }; } return { ...q, y: 0, s }; }
-      return { ...onPath(s.pts, len, len * clamp((t - s.t0) / (s.t1 - s.t0))), y: 0, s };
-    }
-    if (s.kind === 'wacht baan') { const b = rank.back, q = Math.max(0, rank.hold.indexOf(f.i)) * 88, a = at(b.pts, b.len, q), n = at(b.pts, b.len, Math.max(0, q - 20)); const h = q > 0 ? Math.atan2(n[1] - a[1], n[0] - a[0]) : Math.atan2(c.start[1] - c.hold[1], c.start[0] - c.hold[0]); return { p: a, h, y: 0, s }; }
-    if (s.kind === 'start') { const k = t - s.t0; if (k > 3.4) return null; const h = Math.atan2(c.dir[1], c.dir[0]); if (k < .5) { const e = k / .5; return { p: [mix(c.hold[0], c.start[0], e), mix(c.hold[1], c.start[1], e)], h: turn(Math.atan2(c.start[1] - c.hold[1], c.start[0] - c.hold[0]), h, smooth(clamp(e * 2 - 1))), y: 0, s }; }
-      const q = k - .5, d = 1500 * q * q * .9, a = Math.max(0, d - 1500), y = a * .017 + a * a * .0000045; return { p: [c.start[0] + c.dir[0] * d, c.start[1] + c.dir[1] * d], h, y, pitch: clamp((d - 1350) / 500) * .2, s }; }
-    return null;
-  }
-  function truckPose(x, i, t) {
-    const s = segAt(x, t); if (!s) return null; const lane = 9;
-    const park = (pos) => { if (x.station) { const pl = PLATFORMS[run.platId], k = run.trucks.filter((q) => q.station).indexOf(x), sd = k % 2 ? 1 : -1; return { p: [pl.at[0] + sd * (58 + (k >> 1) * 16), pl.at[1] + 30 - (k >> 1) * 10], h: Math.PI / 2 }; }
-      const d = DEPOT[x.h]; if (pos[0] === d[0] && pos[1] === d[1]) { const n = run.trucks.filter((q) => q.h === x.h).indexOf(x); return { p: [d[0] + 34 + (n % 5) * 17, d[1] + 20 - (n / 5 | 0) * 32], h: Math.PI / 2 }; }
-      const st = STANDS.find((q) => q.pos[0] === pos[0] && q.pos[1] === pos[1]) || STANDS[0], sd = i % 2 ? 1 : -1; return { p: [st.pos[0] - st.nose[0] * 26 + st.nose[1] * 34 * sd, st.pos[1] - st.nose[1] * 26 + st.nose[0] * 34 * sd], h: Math.atan2(st.nose[1], st.nose[0]) }; };
-    if (s.kind === 'uit') { const q = park(s.at); return { ...q, s, off: true }; }
-    if (s.kind === 'stil') return { ...park(s.at), s };
-    if (s.kind === 'rijden') { if (t < s.t0) return { ...park(s.pts[0]), s }; const len = s._l ??= plen(s.pts), r = len * clamp((t - s.t0) / (s.t1 - s.t0)), q = onPath(s.pts, len, r, 14), a = park(s.pts[0]), b = park(s.pts[s.pts.length - 1]); let p = [q.p[0] + Math.sin(q.h) * lane, q.p[1] - Math.cos(q.h) * lane], h = q.h; const e = 75, k0 = smooth(clamp(r / e)), k1 = smooth(clamp((len - r) / e)); if (k0 < 1) { p = [mix(a.p[0], p[0], k0), mix(a.p[1], p[1], k0)]; h = turn(a.h, h, k0); } if (k1 < 1) { p = [mix(b.p[0], p[0], k1), mix(b.p[1], p[1], k1)]; h = turn(b.h, h, k1); } return { p, h, s }; }
-    if (s.kind === 'spuiten') { const f = poses.f[s.f]; if (!f) return { ...park(s.at), s }; const F = run.flights[s.f], d = DIM[F.type], n = s.n ??= run.trucks.filter((q) => q.segs.some((z) => z.f === s.f && z.t0 === s.t0)).indexOf(x), two = F.type === 'W', k = clamp((t - s.t0) / (s.t1 - s.t0)); const a0 = two ? (n ? -.35 : .35) : .45, a1 = two ? (n ? -2.85 : 2.85) : 5.83, a = mix(a0, a1, k), ra = d.L * PS * .62, rb = d.span * PS * .62, q = [Math.cos(a) * ra, Math.sin(a) * rb], ch = Math.cos(f.h), sh = Math.sin(f.h); return { p: [f.p[0] + q[0] * ch - q[1] * sh, f.p[1] + q[0] * sh + q[1] * ch], h: f.h + a + Math.PI + (a1 > 0 ? -.0 : .0), s, spray: f, k, size: d }; }
-    return null;
-  }
-
   const v3 = new THREE.Vector3();
   function arc(a, b, t0, k, c, dense, base) { // komeet langs een boog
     const h = Math.min(26, 5 + a.distanceTo(b) * .16); for (let i = 0; i < dense; i++) { const q = i / (dense - 1), y = mix(a.y, b.y, q) + Math.sin(q * Math.PI) * h, d = k - q, g = d >= 0 && d < .3 ? (1 - d / .3) : 0, al = base + g * .95; if (al > .01) arcs.put(mix(a.x, b.x, q), y, mix(a.z, b.z, q), c.r, c.g, c.b, al); }
@@ -242,14 +209,11 @@ export function createWorld(canvas, opts = {}) {
     // licht volgens de klok (zonsopgang rond 08:40 eind december)
     const day = smooth(clamp((hh - 7.6) / 2.2)) * .85, glow = Math.exp(-Math.pow((hh - 8.6) / .75, 2)); skyU.day.value = day; skyU.glow.value = glow; stars.material.opacity = clamp(1 - day * 2.2); stars.visible = stars.material.opacity > .01;
     hemi.intensity = mix(.5, 1.5, day); moon.intensity = mix(.62, .15, day); sun.intensity = mix(0, 2.1, clamp(day * 1.2)); const el = clamp((hh - 8.5) / 4); sun.position.set(230, 26 + el * 95, 190 - el * 10); sun.color.setHSL(.075 + el * .03, .85 - el * .3, .66 + el * .12); scene.fog.color.setRGB(mix(.02, .33, day), mix(.045, .42, day), mix(.09, .52, day)); lp.forEach((o, i) => { o.material.opacity = (i === 3 ? .85 : 1) * mix(1, .35, day); }); pool.opacity = mix(1, .12, day); for (const k in planes) planes[k].body.material.emissive.setRGB(.10 * (1 - day), .085 * (1 - day), .065 * (1 - day));
-    const rank = { hold: [], plat: [], back: backPath() };
-    for (const f of run.flights) { const s = segAt(f, t); if (s && t >= s.t0 && t < s.t1) { if (s.kind === 'wacht baan') rank.hold.push([s.t0, f.i]); else if (s.kind === 'wacht platform') rank.plat.push([s.t0, f.i]); } }
-    rank.hold = rank.hold.sort((a, b) => a[0] - b[0]).map((x) => x[1]); rank.plat = rank.plat.sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     for (const k in planes) planes[k].ids.length = 0; nav.begin(); spray.begin(); arcs.begin(); let waiting = 0; const blink = (wall * 1.1) % 1 < .12;
     for (const f of run.flights) {
-      const q = flightPose(f, t, rank); poses.f[f.i] = q; if (!q) continue; const g = planes[f.type], i = g.ids.length; if (i >= MAXF) continue; g.ids.push(f.i);
-      ob.position.set(X(q.p[0]), q.y, Z(q.p[1])); ob.rotation.set(0, q.h, 0, 'YXZ'); ob.rotation.z = q.pitch || 0; ob.scale.setScalar(sel && sel.kind === 'f' && sel.i === f.i ? 1.12 : 1); ob.updateMatrix(); g.body.setMatrixAt(i, ob.matrix); g.fin.setMatrixAt(i, ob.matrix); g.fin.setColorAt(i, f.handler === 'SP' ? CC.sp : CC.ap);
-      const seg = q.s, sprayed = f.sprayStart !== undefined; let ic = f.need ? 1 : 0, wipe = 0; if (f.need && seg.kind === 'ontijzen') wipe = clamp((t - seg.t0) / (seg.t1 - seg.t0)); else if (f.need) { const last = f.segs.filter((z) => z.kind === 'ontijzen' && z.t1 <= t).pop(); if (last && !(f.redo && (seg.kind === 'gate' || seg.kind === 'taxi') && f.segs.some((z) => z.kind === 'wacht baan' && z.t1 <= t && z.t1 >= last.t1) && seg.t0 >= last.t1 + 1)) ic = 0; }
+      const q = f.segs.length ? flightPose(run, f, t) : null; poses.f[f.i] = q; if (!q) continue; const g = planes[f.type], i = g.ids.length; if (i >= MAXF) continue; g.ids.push(f.i);
+      ob.position.set(X(q.p[0]), q.y, Z(q.p[1])); ob.rotation.set(0, q.h, 0, 'YXZ'); ob.rotation.z = q.pitch || 0; ob.scale.setScalar(sel && sel.kind === 'f' && sel.i === f.i ? 1.05 : 1); ob.updateMatrix(); g.body.setMatrixAt(i, ob.matrix); g.fin.setMatrixAt(i, ob.matrix); g.fin.setColorAt(i, f.handler === 'SP' ? CC.sp : CC.ap);
+      const seg = q.s; let ic = f.need ? 1 : 0, wipe = 0; if (f.need && seg.kind === 'ontijzen') wipe = clamp((t - seg.t0) / (seg.t1 - seg.t0)); else if (iced(f, t)) ic = 0;
       g.ice.setXY(i, ic, wipe); if (ic && f.reqAt <= t && seg.kind !== 'ontijzen') waiting++;
       const d = DIM[f.type], hs = d.span / 2 * PS, hl = d.L / 2 * PS, ch = Math.cos(q.h), sh = Math.sin(q.h), yy = q.y + d.r * S * PS * 1.9; const nl = (x, z, r, gg, b, a) => nav.put(X(q.p[0] + x * ch - z * sh), yy, Z(q.p[1] + x * sh + z * ch), r, gg, b, a);
       nl(-hl * .2, hs, 1, .15, .12, .9); nl(-hl * .2, -hs, .1, 1, .35, .9); if (blink || seg.kind === 'start') nl(-hl * .95, 0, 1, 1, 1, 1); if (seg.kind === 'start' || seg.kind === 'taxi') nl(hl * 1.02, 0, 1, .95, .8, 1);
@@ -258,10 +222,10 @@ export function createWorld(canvas, opts = {}) {
     for (const k in planes) { const g = planes[k]; for (const m of [g.body, g.fin]) { m.count = g.ids.length; m.instanceMatrix.needsUpdate = true; } if (g.fin.instanceColor) g.fin.instanceColor.needsUpdate = true; g.ice.needsUpdate = true; }
     // trucks
     let no = 0, nc = 0; run.trucks.forEach((x, i) => {
-      const q = truckPose(x, i, t); poses.t[i] = q; if (!q) return; ob.position.set(X(q.p[0]), .03, Z(q.p[1])); ob.rotation.set(0, q.h, 0); ob.scale.setScalar(sel && sel.kind === 't' && sel.i === i ? 1.35 : 1); ob.updateMatrix(); tr.base.setMatrixAt(i, ob.matrix); tr.cab.setMatrixAt(i, ob.matrix); tr.cab.setColorAt(i, q.off ? col.set(0x59636e) : x.h === 'SP' ? CC.sp : CC.ap);
-      const on = q.s.kind === 'spuiten' && q.spray, u = .24; ob.position.set(X(q.p[0]) - Math.cos(q.h) * u * 2.6, u * 3.2, Z(q.p[1]) + Math.sin(q.h) * u * 2.6); ob.rotation.set(0, q.h, on ? .52 + .1 * Math.sin(wall * .9 + i) : .03, 'YXZ'); ob.updateMatrix(); (x.closed ? tr.bc : tr.bo).setMatrixAt(x.closed ? nc++ : no++, ob.matrix);
+      const q = truckPose(run, x, t); poses.t[i] = q; if (!q) return; ob.position.set(X(q.p[0]), .03, Z(q.p[1])); ob.rotation.set(0, q.h, 0); ob.scale.setScalar(sel && sel.kind === 't' && sel.i === i ? 1.15 : 1); ob.updateMatrix(); tr.base.setMatrixAt(i, ob.matrix); tr.cab.setMatrixAt(i, ob.matrix); tr.cab.setColorAt(i, q.off ? col.set(0x59636e) : x.h === 'SP' ? CC.sp : CC.ap);
+      const u = TU, pf = q.s.kind === 'spuiten' ? poses.f[q.s.f] : null, sz = pf && DIM[run.flights[q.s.f].type], on = !!pf; let bh = q.h, aim = null; if (on) { const c = Math.cos(pf.h), sn = Math.sin(pf.h), lx = clamp((q.p[0] - pf.p[0]) * c + (q.p[1] - pf.p[1]) * sn, -sz.L * PS * .4, sz.L * PS * .4); aim = [pf.p[0] + c * lx, pf.p[1] + sn * lx]; const k = (t - q.s.t0) / (q.s.t1 - q.s.t0), e = smooth(clamp(Math.min(k, 1 - k) * 25)); bh = turn(q.h, Math.atan2(aim[1] - q.p[1], aim[0] - q.p[0]), e); } ob.position.set(X(q.p[0]) - Math.cos(q.h) * u * 2.6, u * 3.2, Z(q.p[1]) + Math.sin(q.h) * u * 2.6); ob.rotation.set(0, bh, on ? .52 + .1 * Math.sin(wall * .9 + i) : .03, 'YXZ'); ob.updateMatrix(); (x.closed ? tr.bc : tr.bo).setMatrixAt(x.closed ? nc++ : no++, ob.matrix);
       const fl = .35 + .65 * Math.max(0, Math.sin(wall * 9 + i * 2)); if (!q.off) nav.put(X(q.p[0]), 1.0, Z(q.p[1]), 1, .6, .1, q.s.kind === 'stil' ? .25 : fl);
-      if (on) { const L = u * 6.8, a = .52, bx = X(q.p[0]) + Math.cos(q.h) * (L * Math.cos(a) - u * 2.6), by = u * 3.2 + L * Math.sin(a), bz = Z(q.p[1]) - Math.sin(q.h) * (L * Math.cos(a) - u * 2.6), tx = X(q.spray.p[0]), tz = Z(q.spray.p[1]), ty = q.size.r * S * PS * 2.2, n = low ? 60 : 150, near = .42; const ex = mix(bx, tx, near + .3), ez = mix(bz, tz, near + .3);
+      if (on) { const L = u * 5.3, a = .52, bx = X(q.p[0]) - Math.cos(q.h) * u * 2.6 + Math.cos(bh) * L * Math.cos(a), by = u * 3.2 + L * Math.sin(a), bz = Z(q.p[1]) + Math.sin(q.h) * u * 2.6 - Math.sin(bh) * L * Math.cos(a), tx = X(aim[0]), tz = Z(aim[1]), ty = sz.r * S * PS * 2.2, n = low ? 60 : 150, near = .5; const ex = mix(bx, tx, near + .3), ez = mix(bz, tz, near + .3);
         for (let z = 0; z < n; z++) { const r1 = prand(z + i * 50), r2 = prand(z * 2.1 + i), k = (r1 + wall * 1.5) % 1, sx = (r2 - .5) * 1.7 * k, sz = (prand(z * 3.3) - .5) * 1.7 * k; spray.put(mix(bx, ex, k) + sx, mix(by, ty, k) + Math.sin(k * 3.14) * .35 - Math.max(0, k - .75) * 2.6 + (prand(z * 4.7) - .5) * .5 * k, mix(bz, ez, k) + sz, 1, mix(.62, .82, k), mix(.25, .6, k), .5 * (1 - k * .75)); } }
     });
     tr.base.count = tr.cab.count = run.trucks.length; tr.bo.count = no; tr.bc.count = nc; for (const m of Object.values(tr)) m.instanceMatrix.needsUpdate = true; if (tr.cab.instanceColor) tr.cab.instanceColor.needsUpdate = true;
@@ -275,7 +239,7 @@ export function createWorld(canvas, opts = {}) {
     const on = icy ? 1 : .0; sphU.on.value += (on - sphU.on.value) * .08; beam.material.uniforms.on.value = sphU.on.value; sphU.t.value = beam.material.uniforms.t.value = wall; sphU.load.value += (clamp((waiting - 6) / 22) - sphU.load.value) * .05; hubLight.intensity = 260 * sphU.on.value; hubLight.color.copy(CC.ice).lerp(CC.amber, sphU.load.value); orb.rotation.y = wall * .12; rings.forEach((r, k) => { r.rotation.z = wall * (.25 + k * .13) * (k % 2 ? -1 : 1); r.material.opacity = .75 * sphU.on.value + .04; });
     { const p = orbG.attributes.position.array, c = orbG.attributes.color.array, n = icy ? Math.min(orbN, waiting) : 0; for (let i = 0; i < n; i++) { const a = wall * .7 + i / Math.max(1, n) * 6.283, r = 7.6 + (i % 3) * .9; p.set([Math.cos(a) * r, HY + Math.sin(a * 2 + i) * 1.6, Math.sin(a) * r], i * 3); const q = i > 12 ? CC.amber : CC.ice; c.set([q.r, q.g, q.b], i * 3); } orbG.setDrawRange(0, n); orbG.attributes.position.needsUpdate = orbG.attributes.color.needsUpdate = true; }
     for (const h in desks) { desks[h].o.material.opacity = icy ? .16 : .75 + .25 * Math.sin(wall * 5 + (h === 'AP' ? 2 : 0)); desks[h].b.material.emissiveIntensity = icy ? .04 : .35; }
-    platRing.visible = !!run.platId; if (run.platId) { const p = PLATFORMS[run.platId].at; platRing.position.x = X(p[0]); platRing.position.z = Z(p[1]); platRing.material.opacity = .45 + .35 * Math.sin(wall * 2); }
+    platRings.forEach((m, i) => { m.visible = !!run.platId && i < P.bays; if (m.visible) { const p = PLATFORMS[run.platId].pads[i].at; m.position.x = X(p[0]); m.position.z = Z(p[1]); } }); ringM.opacity = .45 + .35 * Math.sin(wall * 2);
     snU.t.value = wall; snU.a.value = layers.snow ? [0, .35, .65, 1][P.iceCon] : 0; snow.visible = snU.a.value > 0; snU.c.value.copy(cam.position); gU.snow.value += ((layers.snow ? [.22, .55, .8, 1] : [.1, .1, .1, .1])[P.iceCon] - gU.snow.value) * .06;
   }
 
@@ -294,8 +258,8 @@ export function createWorld(canvas, opts = {}) {
   const pick = (mx, my) => { let best = null, bd = 34; run.trucks.forEach((x, i) => { const q = poses.t[i]; if (!q) return; const s = project(q.p, .8); if (!s) return; const d = Math.hypot(s[0] - mx, s[1] - my) * 1.15; if (d < bd) { bd = d; best = { kind: 't', i }; } }); run.flights.forEach((f) => { const q = poses.f[f.i]; if (!q) return; const s = project(q.p, q.y + .6); if (!s) return; const d = Math.hypot(s[0] - mx, s[1] - my); if (d < bd) { bd = d; best = { kind: 'f', i: f.i }; } });
     const h = project(ICEHOUSE, HY); if (h) { const edge = 5200 / h[2] * (vh / 900) * 1.05; if (Math.hypot(h[0] - mx, h[1] - my) < Math.max(20, Math.min(220, edge))) best = { kind: 'h' }; } return best; };
   const labels = [
-    { id: 'ICE HOUSE', p: ICEHOUSE, y: HY + 8.6, c: 'hub' }, { id: 'Pier A', p: [-60, 190], y: 3 }, { id: 'Pier B', p: [-560, 0], y: 3 }, { id: 'Terminal', p: [-310, -760], y: 7 }, { id: 'Toren skeyes', p: [680, -560], y: 12 },
-    { id: 'Dispatch Swissport', p: [DESKS.SP[0] - 65, DESKS.SP[1]], y: 7.5, c: 'sp', nu: 1 }, { id: 'Dispatch AviaPartner', p: [DESKS.AP[0] - 65, DESKS.AP[1]], y: 7.5, c: 'ap', nu: 1 },
+    { id: 'ICE HOUSE', p: ICEHOUSE, y: HY + 8.6, c: 'hub' }, { id: 'Pier A', p: [-60, 190], y: 3 }, { id: 'Pier B', p: [-560, 0], y: 3 }, { id: 'Terminal', p: [-310, -760], y: 7 }, { id: 'Depot', p: [-760, -715], y: 2 }, { id: 'Toren skeyes', p: [680, -560], y: 12 },
+    { id: 'Dispatch Swissport', p: DESKS.SP, y: 7.5, c: 'sp', nu: 1 }, { id: 'Dispatch AviaPartner', p: DESKS.AP, y: 7.5, c: 'ap', nu: 1 },
     ...Object.entries(PLATFORMS).map(([k, v]) => ({ id: 'Platform ' + v.name, p: v.at, y: 3, plat: k })), ...Object.entries(CONFIGS).map(([k, v]) => ({ id: 'Baan ' + k, p: v.start, y: 2, rw: k })),
   ];
   return { render, resize, goto, pick, project, labels, poses, stats, cam, ctl, setRun: (r, p) => { r.flights.forEach((f) => { f.reqAt = f.reqT ?? 1e9; }); run = r; P = p; }, setSel: (s, fol) => { sel = s; follow = fol ? s : null; if (fol && s) { const q = s.kind === 'f' ? poses.f[s.i] : poses.t[s.i]; if (q) { const p = W3(q.p, 1); fly = { a: cam.position.clone(), b: p.clone().add(new THREE.Vector3(13, 9, 15)), c: ctl.target.clone(), d: p, s: performance.now() }; } } }, layers, icecon: ICECON };

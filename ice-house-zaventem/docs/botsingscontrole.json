@@ -1,0 +1,12 @@
+{
+ "ochtenden": 300,
+ "runs": 600,
+ "vluchten": 93980,
+ "vergelijkingen": 1564672629,
+ "botsingen": 0,
+ "margeMeter": {
+  "toestelToestel": 9.6,
+  "toestelTruck": 1,
+  "truckTruck": 0.8
+ }
+}

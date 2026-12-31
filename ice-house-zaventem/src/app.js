@@ -1,4 +1,4 @@
-import { DEFAULTS, ICECON, TYPES, SKEYES, T0, makeFlights, runDay, compare, manyDays, buildTrucks } from './engine.js';
+import { DEFAULTS, ICECON, TYPES, SKEYES, T0, makeFlights, runDay, compare, tally, iced } from './engine.js';
 import { CONFIGS, PLATFORMS } from './geo.js';
 import { createWorld } from './world.js';
 
@@ -67,8 +67,8 @@ function kpis() {
   ${row('Vertraging per vlucht', a.avgDelay, b.avgDelay, 1, ' min', true, 'Een geannuleerde vlucht telt als 180 min')}${row('Wachten op ontijzen', a.wait, b.wait, 1, ' min')}${row('Vertrokken binnen 15 min', a.ontime, b.ontime, 0, '%', false)}${row('Langste vertraging', a.maxDelay, b.maxDelay, 0, ' min')}${row('Vertraging wide-bodies', a.wideDelay, b.wideDelay, 0, ' min', true, 'Vandaag gaan lange vluchten altijd eerst; ICE HOUSE laat iedereen na 45 min wachten voorgaan')}${row('Annuleringen', a.cancelled + a.unfinished, b.cancelled + b.unfinished, 0, '')}${row('Opnieuw ontijsd', a.redo, b.redo, 0, '', true, 'Beschermtijd (holdover) verstreken voor de start')}${row('Toestellen ontijsd', a.iced, b.iced, 0, '', false, 'Dit is de omzetbron van de handlers')}</tbody>`;
   const d = a.totDelay - b.totDelay; $('#euro').innerHTML = d > 0 ? `<b>${nl(d)} minuten minder vertraging.</b> Dat is € ${nl(Math.round(d * 45 / 1000) * 1000)} tot € ${nl(Math.round(d * 166 / 1000) * 1000)} voor de airlines, tegen 45 à 166 euro per minuut (EUROCONTROL).` : `<b>ICE HOUSE wint hier geen minuten.</b> Kijk naar annuleringen en opnieuw ontijzen: als de startbaan het knelpunt is, helpt beter plannen daar wel.`;
 }
-$('#run40').onclick = () => { const b = $('#run40'); b.disabled = true; b.textContent = 'Bezig met 40 ochtenden…'; setTimeout(() => { const m = manyDays(p, 40); b.disabled = false; b.textContent = 'Test 40 andere ochtenden'; $('#many').hidden = false;
-  $('#many').innerHTML = `Gemiddeld over 40 willekeurige ochtenden: vertraging <b>${nl(m.nu.avgDelay, 1)}</b> → <b>${nl(m.ice.avgDelay, 1)} min</b> per vlucht, annuleringen <b>${nl(m.nu.cancelled, 1)}</b> → <b>${nl(m.ice.cancelled, 1)}</b>. ICE HOUSE is beter op <b>${m.better} van de 40</b> ochtenden (minder vertraging en niet meer annuleringen).`; }, 40); };
+$('#run40').onclick = () => { const b = $('#run40'); b.disabled = true; const sum = tally(40), q0 = structuredClone(p); let s = 0; const step = () => { if (s < 40) { sum.add(compare({ ...q0, seed: ++s * 31 })); b.textContent = `Ochtend ${s} van 40…`; setTimeout(step, 8); return; } const m = sum.end(); b.disabled = false; b.textContent = 'Test 40 andere ochtenden'; $('#many').hidden = false;
+  $('#many').innerHTML = `Gemiddeld over 40 willekeurige ochtenden: vertraging <b>${nl(m.nu.avgDelay, 1)}</b> → <b>${nl(m.ice.avgDelay, 1)} min</b> per vlucht, annuleringen <b>${nl(m.nu.cancelled, 1)}</b> → <b>${nl(m.ice.cancelled, 1)}</b>. ICE HOUSE is beter op <b>${m.better} van de 40</b> ochtenden (minder vertraging en niet meer annuleringen).`; }; step(); };
 
 // ---------- tijdlijn
 const TE = 900; const cv = $('#chart'); let hoverX = null;
@@ -88,7 +88,7 @@ document.querySelectorAll('[data-view]').forEach((b) => b.onclick = () => { sel 
 
 // ---------- wat gebeurt er nu? (wachtrij van de coördinator)
 function status(f, r) {
-  if (f.reqT === undefined || f.reqT > t || !f.need) return null; const s = f.segs.find((x) => t >= x.t0 && t < x.t1); if (!s) return null;
+  if (f.reqT === undefined || f.reqT > t || !f.need || iced(f, t)) return null; const s = f.segs.find((x) => t >= x.t0 && t < x.t1); if (!s) return null;
   const a = r.events.filter((e) => e.kind === 'toewijzing' && e.f === f.i && e.t <= t).slice(-2).map((e) => e.truck).filter((x, i, l) => l.indexOf(x) === i), tr = a.slice(-TYPES[f.type].trucks).join(' + ');
   if (s.kind === 'ontijzen') return { k: 2, s: 'ontijzen', tr, w: Math.ceil(s.t1 - t) + ' min te gaan' };
   if (s.kind === 'wacht platform' || (s.kind === 'taxi' && f.sprayStart > t)) return { k: 1, s: 'naar platform', tr, w: '' };
@@ -131,7 +131,7 @@ const TOUR = [
   { h: 'Truck staat klaar', x: 'Omdat de piloot 45 minuten vooraf beslist, kan de truck vertrekken voor het toestel klaar is.', a: { mode: 'ice', view: 'pier', t: 452 } },
   { h: 'Remote platform', x: 'Dicht bij de startbaan blijft de bescherming tegen ijs langer geldig. Hier mogen alleen trucks met gesloten cabine werken.', a: { mode: 'ice', view: 'platform', t: 470 } },
   { h: 'Zware dag', x: 'IceCon 3: elk toestel moet ontijsd worden. Vergelijk de annuleringen in de tabel.', a: { mode: 'ice', view: 'overzicht', t: 540, set: { iceCon: 3 } } },
-  { h: 'Eerlijk: de grens', x: 'Bij laag zicht laat skeyes minder starts toe. Dan wint ICE HOUSE geen minuten, wel minder annuleringen en veel minder dubbel ontijzen.', a: { mode: 'ice', view: 'baan', t: 540, set: { iceCon: 2, skeyes: 'zicht' } } },
+  { h: 'Eerlijk: de grens', x: 'Bij laag zicht laat skeyes minder starts toe. Dan wint ICE HOUSE geen minuten, wel minder annuleringen en half zo vaak dubbel ontijzen.', a: { mode: 'ice', view: 'baan', t: 540, set: { iceCon: 2, skeyes: 'zicht' } } },
 ]; let ti = -1;
 function tour(i) { ti = i; const b = $('#tour'); if (i < 0 || i >= TOUR.length) { ti = -1; b.hidden = true; return; } const s = TOUR[i]; b.hidden = false; b.innerHTML = `<small>${i + 1} van ${TOUR.length}</small><h3>${s.h}</h3><p>${s.x}</p><div class="row"><button type="button" data-g="${i - 1}" ${i ? '' : 'disabled'}>Vorige</button><button type="button" class="pri" data-g="${i + 1}">${i < TOUR.length - 1 ? 'Volgende' : 'Klaar'}</button><button type="button" data-g="-1">Stop</button></div>`;
   Object.assign(p, structuredClone(DEFAULTS), s.a.set || {}); syncForm(); mode = s.a.mode; recompute(); t = s.a.t; playing = true; sel = null; card(); world && world.goto(s.a.view); }
